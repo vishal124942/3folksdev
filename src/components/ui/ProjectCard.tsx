@@ -86,25 +86,35 @@ export function ProjectCard({ title, category, description, image, video, tags, 
             <div className="relative w-full h-[280px] overflow-hidden bg-neutral-900">
                 <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500 z-10" />
 
-                {video ? (
-                    <video
-                        src={video}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                ) : image ? (
-                    <Image
-                        src={image}
-                        alt={title}
-                        fill
-                        className="object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                ) : (
-                    <div className="w-full h-full bg-neutral-900 animate-pulse" />
-                )}
+                {/* Media with counter-parallax depth */}
+                <motion.div
+                    className="w-full h-full"
+                    style={{
+                        x: useTransform(mouseXSpring, [-0.5, 0.5], [15, -15]),
+                        y: useTransform(mouseYSpring, [-0.5, 0.5], [15, -15]),
+                        scale: 1.1 // Give room for movement
+                    }}
+                >
+                    {video ? (
+                        <video
+                            src={video}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            className="w-full h-full object-cover"
+                        />
+                    ) : image ? (
+                        <Image
+                            src={image}
+                            alt={title}
+                            fill
+                            className="object-cover"
+                        />
+                    ) : (
+                        <div className="w-full h-full bg-neutral-900 animate-pulse" />
+                    )}
+                </motion.div>
             </div>
 
             {/* Content */}
@@ -146,8 +156,11 @@ export function ProjectCard({ title, category, description, image, video, tags, 
                 </div>
             </div>
 
-            {/* Light sweep effect */}
-            <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/5 to-transparent pointer-events-none" />
+            {/* Bidirectional Light sweep effects */}
+            {/* Forward sweep */}
+            <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none z-30" />
+            {/* Backward sweep (Delayed) */}
+            <div className="absolute inset-0 translate-x-full group-hover:-translate-x-full transition-transform duration-1000 delay-300 bg-gradient-to-r from-transparent via-brand/20 to-transparent pointer-events-none z-30" />
         </motion.div>
     );
 

@@ -66,7 +66,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                 type={props.type || "button"}
             >
                 {variant === "primary" && (
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-400 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <>
+                        <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-400 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        {/* Forward Sweep */}
+                        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
+                        {/* Backward Sweep */}
+                        <div className="absolute inset-0 translate-x-full group-hover:-translate-x-full transition-transform duration-1000 delay-150 bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" />
+                    </>
                 )}
                 <span className="relative z-10">{props.children}</span>
             </motion.button>

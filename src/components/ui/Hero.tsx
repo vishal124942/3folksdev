@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
 import { useRef } from "react";
 import { Button } from "./Button";
 
@@ -16,14 +16,30 @@ export function Hero() {
     const y3 = useTransform(scrollYProgress, [0, 1], [0, -50]);
     const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
+    const mouseX = useMotionValue(0);
+    const mouseY = useMotionValue(0);
+    const mXSpring = useSpring(mouseX, { damping: 20, stiffness: 200 });
+    const mYSpring = useSpring(mouseY, { damping: 20, stiffness: 200 });
+
+    const handleMouseMove = (e: React.MouseEvent) => {
+        const { clientX, clientY } = e;
+        const { innerWidth, innerHeight } = window;
+        mouseX.set((clientX / innerWidth) - 0.5);
+        mouseY.set((clientY / innerHeight) - 0.5);
+    };
+
     return (
         <div
             ref={containerRef}
-            className="relative h-screen min-h-[700px] w-full flex items-center justify-center overflow-hidden"
+            onMouseMove={handleMouseMove}
+            className="relative h-screen min-h-[700px] w-full flex items-center justify-center overflow-hidden bg-black"
         >
             {/* Parallax Layer 1: Background Gradient Mesh */}
             <motion.div
-                style={{ y: y1 }}
+                style={{
+                    y: y1,
+                    x: useTransform(mXSpring, [-0.5, 0.5], [30, -30]),
+                }}
                 className="absolute inset-0 z-0"
             >
                 <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-brand/20 blur-[150px] rounded-full animate-pulse" />
@@ -31,9 +47,12 @@ export function Hero() {
                 <div className="absolute top-[30%] left-[40%] w-[30%] h-[30%] bg-blue-400/10 blur-[120px] rounded-full" />
             </motion.div>
 
-            {/* Parallax Layer 2: Mid Floating Shapes/Bubbles */}
+            {/* Parallax Layer 2: Mid Floating Shapes (Backward Movement) */}
             <motion.div
-                style={{ y: y2 }}
+                style={{
+                    y: y2,
+                    x: useTransform(mXSpring, [-0.5, 0.5], [-50, 50]),
+                }}
                 className="absolute inset-0 z-10 pointer-events-none"
             >
                 <div className="absolute top-[20%] left-[15%] w-12 h-12 rounded-full border border-white/10" />
@@ -41,9 +60,15 @@ export function Hero() {
                 <div className="absolute top-[40%] right-[10%] w-32 h-32 rounded-full bg-gradient-to-br from-brand/5 to-transparent blur-2xl" />
             </motion.div>
 
-            {/* Content Layer */}
+            {/* Content Layer (Subtle Forward Movement) */}
             <motion.div
-                style={{ y: y3, opacity }}
+                style={{
+                    y: y3,
+                    opacity,
+                    x: useTransform(mXSpring, [-0.5, 0.5], [15, -15]),
+                    rotateX: useTransform(mYSpring, [-0.5, 0.5], [5, -5]),
+                    rotateY: useTransform(mXSpring, [-0.5, 0.5], [-5, 5]),
+                }}
                 className="relative z-20 flex flex-col items-center text-center px-6 max-w-5xl"
             >
                 <motion.div
@@ -91,6 +116,22 @@ export function Hero() {
                     </Button>
                 </motion.div>
             </motion.div>
+
+            {/* Symmetrical Light Sweep Background Effects */}
+            <div className="absolute inset-0 z-15 pointer-events-none overflow-hidden">
+                {/* Forward Sweep */}
+                <motion.div
+                    animate={{ x: ["-100%", "100%"] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "linear", repeatDelay: 5 }}
+                    className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/[0.03] to-transparent -skew-x-12"
+                />
+                {/* Backward Sweep */}
+                <motion.div
+                    animate={{ x: ["100%", "-100%"] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "linear", repeatDelay: 5, delay: 1.5 }}
+                    className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-brand/[0.03] to-transparent -skew-x-12"
+                />
+            </div>
 
             {/* Scroll indicator */}
             <motion.div
