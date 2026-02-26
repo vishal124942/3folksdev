@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 import { ProjectCard } from "./ProjectCard";
 
 const projects = [
@@ -30,29 +31,37 @@ const projects = [
 ];
 
 export function Work() {
+    const sectionRef = useRef<HTMLElement>(null);
+    const { scrollYProgress } = useScroll({
+        target: sectionRef,
+        offset: ["start end", "end start"],
+    });
+
+    const bgY = useTransform(scrollYProgress, [0, 1], [100, -100]);
+    const headingX = useTransform(scrollYProgress, [0, 0.3], [-30, 0]);
+    const headingOpacity = useTransform(scrollYProgress, [0, 0.2], [0, 1]);
+
     return (
-        <section id="work" className="py-24 px-6 md:px-12 bg-black">
-            <div className="max-w-7xl mx-auto">
+        <section ref={sectionRef} id="work" className="relative py-24 px-6 md:px-12 bg-black overflow-hidden">
+            {/* Parallax background glow */}
+            <motion.div style={{ y: bgY }} className="absolute inset-0 pointer-events-none z-0">
+                <div className="absolute top-[20%] right-[-10%] w-[40%] h-[40%] bg-brand/5 blur-[150px] rounded-full" />
+                <div className="absolute bottom-[10%] left-[-10%] w-[30%] h-[30%] bg-indigo-600/5 blur-[120px] rounded-full" />
+            </motion.div>
+
+            <div className="max-w-7xl mx-auto relative z-10">
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-                    <div className="max-w-2xl">
-                        <motion.span
-                            initial={{ opacity: 0 }}
-                            whileInView={{ opacity: 1 }}
-                            viewport={{ once: true }}
-                            className="text-xs font-bold uppercase tracking-widest text-brand mb-4 block"
-                        >
+                    <motion.div
+                        style={{ x: headingX, opacity: headingOpacity }}
+                        className="max-w-2xl"
+                    >
+                        <span className="text-xs font-bold uppercase tracking-widest text-brand mb-4 block">
                             Selected Work
-                        </motion.span>
-                        <motion.h2
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.8 }}
-                            className="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white mb-6"
-                        >
+                        </span>
+                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white mb-6">
                             We build digital products that <span className="text-white/40 italic">matter.</span>
-                        </motion.h2>
-                    </div>
+                        </h2>
+                    </motion.div>
                     <motion.p
                         initial={{ opacity: 0 }}
                         whileInView={{ opacity: 1 }}
@@ -68,10 +77,10 @@ export function Work() {
                     {projects.map((project, index) => (
                         <motion.div
                             key={project.title}
-                            initial={{ opacity: 0, y: 30 }}
+                            initial={{ opacity: 0, y: 60 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.6, delay: index * 0.1 }}
+                            viewport={{ once: true, margin: "-50px" }}
+                            transition={{ duration: 0.7, delay: index * 0.15, ease: "easeOut" }}
                         >
                             <ProjectCard {...project} />
                         </motion.div>
