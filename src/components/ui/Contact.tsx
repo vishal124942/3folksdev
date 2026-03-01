@@ -6,12 +6,19 @@ import { Button } from "./Button";
 import { Copy, Check } from "lucide-react";
 
 export function Contact() {
-    const [copied, setCopied] = useState(false);
+    const [copiedEmail, setCopiedEmail] = useState(false);
+    const [copiedPhone, setCopiedPhone] = useState(false);
 
     const copyEmail = () => {
-        navigator.clipboard.writeText("hello@3folksdev.com");
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        navigator.clipboard.writeText("3folksdev@gmail.com");
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 2000);
+    };
+
+    const copyPhone = () => {
+        navigator.clipboard.writeText("+91 7377237009");
+        setCopiedPhone(true);
+        setTimeout(() => setCopiedPhone(false), 2000);
     };
 
     return (
@@ -44,10 +51,43 @@ export function Contact() {
                                     onClick={copyEmail}
                                     className="group flex items-center gap-4 text-2xl md:text-3xl font-display font-bold text-white hover:text-brand transition-colors w-fit"
                                 >
-                                    hello@3folksdev.com
+                                    3folksdev@gmail.com
                                     <div className="relative w-6 h-6">
                                         <AnimatePresence mode="wait">
-                                            {copied ? (
+                                            {copiedEmail ? (
+                                                <motion.div
+                                                    key="check"
+                                                    initial={{ opacity: 0, scale: 0.8 }}
+                                                    animate={{ opacity: 1, scale: 1 }}
+                                                    exit={{ opacity: 0, scale: 0.8 }}
+                                                >
+                                                    <Check className="w-6 h-6 text-brand" />
+                                                </motion.div>
+                                            ) : (
+                                                <motion.div
+                                                    key="copy"
+                                                    initial={{ opacity: 0, scale: 0.8 }}
+                                                    animate={{ opacity: 1, scale: 1 }}
+                                                    exit={{ opacity: 0, scale: 0.8 }}
+                                                >
+                                                    <Copy className="w-6 h-6 text-white/30 group-hover:text-brand transition-colors" />
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <div className="flex flex-col gap-4">
+                                <span className="text-xs font-bold uppercase tracking-widest text-white/30">Call us</span>
+                                <button
+                                    onClick={copyPhone}
+                                    className="group flex items-center gap-4 text-2xl md:text-3xl font-display font-bold text-white hover:text-brand transition-colors w-fit"
+                                >
+                                    +91 7377237009
+                                    <div className="relative w-6 h-6">
+                                        <AnimatePresence mode="wait">
+                                            {copiedPhone ? (
                                                 <motion.div
                                                     key="check"
                                                     initial={{ opacity: 0, scale: 0.8 }}
